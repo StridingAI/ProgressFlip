@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Build an annotated dataset view for classify_objects from corrected RGB recordings."""
+"""Build an annotated dataset view for classify_objects from LeRobot recordings."""
 
 import argparse
 import json
@@ -99,7 +99,7 @@ def prepare(source: Path, destination: Path) -> None:
                         )
                         if not np.allclose(mean, label["rgb_mean"], atol=4, rtol=0):
                             raise ValueError(
-                                f"{video}: corrected RGB reference mismatch ({mean})"
+                                f"{video}: frame differs from the dataset reference ({mean})"
                             )
                     ep.update(
                         {

@@ -101,7 +101,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(f"Choose a fresh label output directory: {args.output}")

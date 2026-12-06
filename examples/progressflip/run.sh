@@ -30,7 +30,7 @@ case "$stage" in
       --config-name progressflip_classify_prm "runner.logger.log_path=$PF_RUN/prm" "${datasets[@]}" "$@"
     ;;
   label)
-    python "$example/label.py" "$PF_RUN/data" "${PF_PRM:?Set PF_PRM to the trained PRM actor directory}" "$PF_RUN/labels" "$@"
+    python "$example/label.py" "$PF_RUN/data" "${PF_PRM:-$PF_RUN/prm/classify_prm/checkpoints/global_step_8000/actor}" "$PF_RUN/labels" "$@"
     ;;
   policy)
     python "$example/policy_assets.py" "${PF_BASE:?Set PF_BASE to the converted pi0.5 base}" "$PF_RUN/pi05"
@@ -38,6 +38,7 @@ case "$stage" in
       --config-name progressflip_classify_policy "runner.logger.log_path=$PF_RUN/policy" "${datasets[@]}" "$@"
     ;;
   eval)
+    export PF_POLICY="${PF_POLICY:-$PF_RUN/policy/classify_policy/checkpoints/global_step_10000/actor}"
     bash "$REPO_PATH/evaluations/run_eval.sh" robodojo robodojo_classify_progressflip "$@"
     ;;
   *) echo "Unknown stage: $stage" >&2; exit 2 ;;

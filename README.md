@@ -4,6 +4,8 @@
 
 [Paper](https://arxiv.org/abs/2611.38804) · [Project website and videos](https://progressflip.github.io/) · [中文](README.zh-CN.md)
 
+![Figure 1. Relative progress before and after human takeovers, with progress traces and policy success rates for two long-horizon tasks.](assets/progressflip-overview.png)
+
 A single robot rollout can contain a failed grasp, a human correction, and a successful recovery. ProgressFlip is a progress reward model (PRM) that learns from expert demonstrations and human takeover timestamps to score the relative progress between two observations. Quality-Difficulty Weighted Behavior Cloning (QDW-BC) uses these frame scores and the frequency of interventions in each subtask to weight policy updates.
 
 This repository includes the training and evaluation code for **Classify Objects** in RoboDojo. The π₀.₅ policy controls a dual-arm robot that sorts objects by category into three baskets.

@@ -4,6 +4,8 @@
 
 [论文](https://arxiv.org/abs/2611.38804) · [项目网站与视频](https://progressflip.github.io/) · [English](README.md)
 
+![图 1：人类接管前后的相对进度，以及调酒和清理桌面两项长程任务的进度曲线与策略成功率。](assets/progressflip-overview.png)
+
 同一条轨迹中，机器人可能先抓取失败，随后由人接管，再继续推进任务。ProgressFlip 是一个进度奖励模型（PRM），利用专家演示和接管时刻学习判断两帧观测之间的相对进度。质量与难度加权的行为克隆（QDW-BC）根据逐帧进度和各子任务的接管频率，为策略训练样本分配权重。
 
 公开示例采用 RoboDojo 的 **Classify Objects** 任务，用 π₀.₅ 控制双臂机器人，将物体按类别分拣到三个篮子中。

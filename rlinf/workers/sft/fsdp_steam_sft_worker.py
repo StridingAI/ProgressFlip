@@ -358,6 +358,12 @@ class FSDPSteamSftWorker(FSDPModelManager, Worker):
                     "Binary value PairDataset requires an explicit data.dataset_type "
                     f"or train_data_paths[*].type for dataset_path={ds_path!r}."
                 )
+            if dataset_type == "dagger":
+                from rlinf.data.datasets.steam.progressflip import TakeoverPairs
+
+                return TakeoverPairs(
+                    ds_path, camera_keys=camera_keys_tuple, k=k, num_bins=num_bins
+                )
             if dataset_type not in ("sft", "rollout"):
                 raise ValueError(
                     f"Binary value dataset type must be 'sft' or 'rollout', "

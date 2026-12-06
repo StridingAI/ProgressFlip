@@ -200,6 +200,7 @@ jobs:
               - 'examples/offline_rl/policy_optimization/cfg_rl/train_cfg.py'
               - 'examples/offline_rl/policy_optimization/cfg_rl/run_cfg_rl.sh'
               - 'examples/offline_rl/advantage_labeling/recap/**'
+              - 'examples/progressflip/**'
               - 'examples/offline_rl/advantage_labeling/steam/**'
               - 'rlinf/models/embodiment/value_model/recap/**'
               - 'rlinf/models/embodiment/value_model/steam/**'

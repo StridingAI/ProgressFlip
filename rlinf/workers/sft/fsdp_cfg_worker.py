@@ -148,6 +148,12 @@ class FSDPCfgWorker(FSDPSftWorker):
         openpi_cfg = self.cfg.actor.model.openpi
         advantage_tag = data_cfg.get("advantage_tag", None)
 
+        if bool(data_cfg.get("weights_dir")) != (
+            openpi_cfg.get("algorithm") == "qdwbc"
+        ):
+            raise ValueError(
+                "QDW-BC requires both openpi.algorithm=qdwbc and data.weights_dir."
+            )
         datasets_config = data_cfg.get("train_data_paths", [])
         if not datasets_config:
             raise ValueError(
@@ -214,8 +220,15 @@ class FSDPCfgWorker(FSDPSftWorker):
                 base_dataset, transforms_list
             )
 
-            advantages_lookup = self._load_advantages_lookup(data_path, advantage_tag)
-            if self._rank == 0:
+            if data_cfg.get("weights_dir"):
+                from rlinf.data.datasets.steam.progressflip import load_frame_weights
+
+                advantages_lookup = load_frame_weights(data_cfg.weights_dir, data_path)
+            else:
+                advantages_lookup = self._load_advantages_lookup(
+                    data_path, advantage_tag
+                )
+            if self._rank == 0 and not data_cfg.get("weights_dir"):
                 adv_filename = (
                     f"advantages_{advantage_tag}.parquet"
                     if advantage_tag

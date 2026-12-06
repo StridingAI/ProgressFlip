@@ -88,6 +88,17 @@ from rlinf.models.embodiment.openpi.dataconfig.yam_dataconfig import (
 
 _CONFIGS = [
     TrainConfig(
+        name="progressflip_classify_pi05",
+        model=pi0_config.Pi0Config(pi05=True, action_horizon=50),
+        data=LeRobotAlohaDataConfig(
+            repo_id="robodojo_classify_objects_sft",
+            base_config=DataConfig(prompt_from_task=True),
+            assets=AssetsConfig(asset_id="robodojo_classify_objects_sft"),
+            adapt_to_pi=False,
+            extra_delta_transform=True,
+        ),
+    ),
+    TrainConfig(
         name="pi0_libero",
         model=pi0_config.Pi0Config(),
         data=LeRobotLiberoDataConfig(

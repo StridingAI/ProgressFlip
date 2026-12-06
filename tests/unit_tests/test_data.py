@@ -6708,3 +6708,33 @@ def test_openpi_model_overrides_shared_between_sft_and_eval(monkeypatch):
     assert len(seen_models) == 1
     assert seen_models[0].discrete_state_input is False
     assert seen_models[0].max_token_len == 128
+
+
+def test_progressflip_stage_difficulty_and_keyed_frame_weights():
+    import pandas as pd
+
+    from rlinf.data.datasets.steam.progressflip import difficulty_factors, frame_weights
+
+    episode = {
+        "episode_index": 0,
+        "length": 6,
+        "subtask_names": ["pick", "place", "pick"],
+        "subtask_start_frames": [0, 2, 4],
+        "takeover_frames": [2, 3],
+    }
+    factors = difficulty_factors({"interventions": [episode]}, {"interventions"})
+    # Two reaches of "pick", one reach and two takeovers in the same "place".
+    assert factors["pick"] == pytest.approx(1 + (1 / 4) / (7 / 18))
+    assert factors["place"] == pytest.approx(1 + (2 / 3) / (7 / 18))
+    scores = pd.DataFrame(
+        {
+            "episode_index": [0] * 6,
+            "frame_index": list(reversed(range(6))),
+            "advantage_continuous": [0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+        }
+    )
+    result = frame_weights(scores, [episode], factors).set_index("frame_index")
+    assert result.weight.mean() == pytest.approx(1.0)
+    assert result.loc[3, "weight"] / result.loc[2, "weight"] == pytest.approx(np.e)
+    with pytest.raises(ValueError, match="cover exactly"):
+        frame_weights(scores.iloc[:-1], [episode], factors)

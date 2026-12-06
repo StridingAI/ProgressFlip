@@ -140,7 +140,7 @@ class CFGDataLoaderImpl(BaseDataLoaderImpl):
 
             advantage = batch["advantage"]
             if not isinstance(advantage, torch.Tensor):
-                advantage = torch.tensor(advantage, dtype=torch.bool)
+                advantage = torch.as_tensor(advantage)
 
             yield observation, actions, advantage
 

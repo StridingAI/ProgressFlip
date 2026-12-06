@@ -1,0 +1,82 @@
+defaults:
+- env/robodojo_put_bottles_into_dustbin@env.eval
+- model/pi0_5@rollout.model
+- override hydra/job_logging: stdout
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  searchpath:
+  - file://${oc.env:EMBODIED_PATH}/config/
+cluster:
+  num_nodes: 1
+  component_placement:
+    env: 0-0
+    rollout: 0-0
+runner:
+  task_type: embodied_eval
+  logger:
+    log_path: ../results
+    project_name: rlinf
+    experiment_name: progressflip_classify_eval
+    logger_backends:
+    - tensorboard
+  max_epochs: 1
+  max_steps: -1
+  only_eval: true
+  val_check_interval: -1
+  save_interval: -1
+  resume_dir: null
+  ckpt_path: null
+env:
+  group_name: EnvGroup
+  eval:
+    rollout_epoch: 50
+    total_num_envs: 1
+    auto_reset: true
+    ignore_terminations: true
+    max_episode_steps: 2000
+    max_steps_per_rollout_epoch: 2000
+    group_size: 1
+    use_fixed_reset_state_ids: false
+    is_eval: true
+    state_action_order: aloha
+    seeds_path: ${oc.env:REPO_PATH}/examples/progressflip/classify_layouts.json
+    video_cfg:
+      save_video: false
+      info_on_video: true
+      video_base_dir: ${runner.logger.log_path}/video/eval
+    task_config:
+      task_name: classify_objects
+      env_cfg_type: arx_x5
+      headless: true
+      cuda_device: 0
+      action_dims:
+      - 6
+      - 6
+      - 1
+      - 1
+      random: false
+      max_episode_steps: ${..max_episode_steps}
+      save_dir: ${runner.logger.log_path}
+rollout:
+  group_name: RolloutGroup
+  rollout_backend: huggingface
+  recompute_logprobs: false
+  pipeline_stage_num: 1
+  model:
+    precision: bf16
+    model_path: ${oc.env:PF_POLICY}
+    num_action_chunks: 50
+    action_dim: 14
+    num_steps: 10
+    openpi:
+      task: eval
+      config_name: progressflip_classify_pi05
+      num_images_in_input: 3
+      action_env_dim: 14
+      model_action_dim: 32
+      torch_compile: false
+    openpi_data:
+      adapt_to_pi: false
+      norm_stats_path: ${oc.env:PF_RUN}/pi05/robodojo_classify_objects_sft/norm_stats.json

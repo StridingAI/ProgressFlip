@@ -422,6 +422,11 @@ ValueDataCollator`: ``images: dict[cam_name, Tensor[B,3,H,W]]`` in [0, 1],
         cat_metrics = None
         if labels is not None:
             expert_loss, cat_metrics = self._compute_loss(logits, labels)
+            if "failure" in observation:
+                # Failure pairs supervise direction; their elapsed time is not a progress target.
+                expert_loss = torch.where(
+                    observation["failure"], F.relu(progress_values + 0.1), expert_loss
+                )
 
         expert_loss_mean = expert_loss.mean() if expert_loss is not None else None
         total_loss = expert_loss_mean

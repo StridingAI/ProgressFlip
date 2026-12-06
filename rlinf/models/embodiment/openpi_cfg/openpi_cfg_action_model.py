@@ -371,6 +371,7 @@ class OpenPi0ForCFGActionPrediction(BasePolicy, PI0Pytorch):
         device,
         time=None,
         noise=None,
+        sample_weights=None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compute flow loss and detached per-sample loss for a language route."""
         images = [img.to(device) for img in images]
@@ -439,8 +440,13 @@ class OpenPi0ForCFGActionPrediction(BasePolicy, PI0Pytorch):
 
         v_t = self._apply_checkpoint(action_out_proj_func, suffix_out)
         per_element_loss = F.mse_loss(u_t, v_t, reduction="none")
-        flow_loss = per_element_loss.mean()
-        per_sample_loss = per_element_loss.detach().mean(dim=(-1, -2))
+        losses = per_element_loss.mean(dim=(-1, -2))
+        flow_loss = (
+            (losses * sample_weights.reshape_as(losses)).mean()
+            if sample_weights is not None
+            else losses.mean()
+        )
+        per_sample_loss = losses.detach()
         return flow_loss, per_sample_loss
 
     @staticmethod
@@ -495,6 +501,20 @@ class OpenPi0ForCFGActionPrediction(BasePolicy, PI0Pytorch):
                 "Please run compute_advantages.py first to generate "
                 "meta/advantages.parquet for your dataset."
             )
+        if getattr(self.config, "algorithm", None) == "qdwbc":
+            loss, _ = self._compute_flow_losses(
+                images,
+                img_masks,
+                state,
+                actions,
+                lang_tokens,
+                lang_masks,
+                device,
+                time=kwargs.get("time"),
+                noise=kwargs.get("noise"),
+                sample_weights=advantage.float(),
+            )
+            return loss, {"frame_weight_mean": advantage.float().mean().item()}
         advantage = advantage.to(dtype=torch.bool)
         routing = compute_cfg_routing_masks(
             advantage,

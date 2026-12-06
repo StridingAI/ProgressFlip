@@ -1257,6 +1257,10 @@ ValueDataCollator`. Runs the :class:`SteamProcessor` **twice**
         frame_idx_tk = torch.tensor(
             [int(ex["frame_idx_tk"]) for ex in examples], dtype=torch.long
         )
+        if any("failure" in ex for ex in examples):
+            observation["failure"] = torch.tensor(
+                [ex.get("failure", False) for ex in examples]
+            )
         observation["episode"] = episode
         observation["frame_idx_t"] = frame_idx_t
         observation["frame_idx_tk"] = frame_idx_tk

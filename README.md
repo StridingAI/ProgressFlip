@@ -64,6 +64,23 @@ bash "$run" eval
 
 See the [example guide](examples/progressflip/README.md) for output files and configuration links.
 
-## Acknowledgments
+## Citation and Acknowledgement
+
+If you use ProgressFlip in your research, please cite our paper.
+
+```bibtex
+@misc{gu2026progressflip,
+  title = {ProgressFlip: Learning Frame-Level Relative Progress for Long-Horizon Tasks from Human Interventions},
+  author = {Qiuyi Gu and Zhipeng Hu and Jinyang Xiao and Feng Gao and
+            Shu'ang Yu and Zhihao Liu and Wenhao Tang and Pengcheng Xia and
+            Yuanfan Xu and Xiaodan Liang and Jincheng Yu and Yu Wang and
+            Chao Yu and Xinlei Chen},
+  year = {2026},
+  eprint = {2611.38804},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2611.38804}
+}
+```
 
 ProgressFlip builds on [RLinf](https://github.com/RLinf/RLinf), [OpenPI](https://github.com/Physical-Intelligence/openpi), and [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo). The code is distributed under the [Apache License 2.0](LICENSE).
